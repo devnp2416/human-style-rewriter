@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Style Rewriter</title>
+
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #60a5fa;
+    }
+
+    .top-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    select,
+    input[type="file"] {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 350px;
+      background: #334155;
+      border: none;
+      outline: none;
+      border-radius: 15px;
+      color: white;
+      padding: 15px;
+      resize: none;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .panel-title {
+      margin-bottom: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 180px;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .stats {
+      margin-top: 25px;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 15px;
+    }
+
+    .card {
+      background: #334155;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .card h3 {
+      font-size: 30px;
+      margin-bottom: 8px;
+      color: #60a5fa;
+    }
+
+    @media(max-width: 850px) {
+
+      .editor-grid,
+      .top-controls,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Human Style Rewriter</h1>
+
+  <div class="top-controls">
+
+    <select id="tone">
+      <option value="student">Student Tone</option>
+      <option value="casual">Casual Tone</option>
+      <option value="formal">Formal Tone</option>
+      <option value="simple">Simple English</option>
+    </select>
+
+    <input type="file" id="fileInput" accept=".txt,.docx">
+
+  </div>
+
+  <div class="editor-grid">
+
+    <div>
+      <div class="panel-title">Original Text</div>
+      <textarea id="inputText" placeholder="Paste or upload text..."></textarea>
+    </div>
+
+    <div>
+      <div class="panel-title">Humanized Result</div>
+      <textarea id="outputText" readonly></textarea>
+    </div>
+
+  </div>
+
+  <div class="buttons">
+
+    <button onclick="rewriteText()">
+      Rewrite Text
+    </button>
+
+    <button onclick="copyText()">
+      Copy Result
+    </button>
+
+    <button onclick="downloadText()">
+      Download Humanized File
+    </button>
+
+  </div>
+
+  <div class="stats">
+
+    <div class="card">
+      <h3 id="wordCount">0</h3>
+      <p>Words</p>
+    </div>
+
+    <div class="card">
+      <h3 id="sentenceCount">0</h3>
+      <p>Sentences</p>
+    </div>
+
+    <div class="card">
+      <h3 id="readability">0</h3>
+      <p>Readability</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const fileInput = document.getElementById("fileInput");
+
+fileInput.addEventListener("change", async function() {
+
+  const file = fileInput.files[0];
+
+  if(!file) return;
+
+  if(file.name.endsWith(".txt")) {
+
+    const text = await file.text();
+    document.getElementById("inputText").value = text;
+  }
+
+  else if(file.name.endsWith(".docx")) {
+
+    const arrayBuffer = await file.arrayBuffer();
+
+    const result = await mammoth.extractRawText({
+      arrayBuffer: arrayBuffer
+    });
+
+    document.getElementById("inputText").value = result.value;
+  }
+
+  else {
+    alert("Only TXT and DOCX files supported.");
+  }
+});
+
+function rewriteText() {
+
+  let text = document.getElementById("inputText").value.trim();
+
+  if(text === "") {
+    alert("Please enter some text.");
+    return;
+  }
+
+  const tone = document.getElementById("tone").value;
+
+  let output = text;
+
+  output = output.replace(/utilize/gi, "use");
+  output = output.replace(/therefore/gi, "so");
+  output = output.replace(/moreover/gi, "also");
+  output = output.replace(/in order to/gi, "to");
+  output = output.replace(/however/gi, "but");
+  output = output.replace(/artificial intelligence/gi, "AI");
+  output = output.replace(/numerous/gi, "many");
+  output = output.replace(/individuals/gi, "people");
+  output = output.replace(/demonstrate/gi, "show");
+  output = output.replace(/approximately/gi, "about");
+  output = output.replace(/important/gi, "key");
+  output = output.replace(/difficult/gi, "hard");
+  output = output.replace(/purchase/gi, "buy");
+  output = output.replace(/assistance/gi, "help");
+
+  const sentences = output.split(/[.!?]/);
+
+  output = sentences.map(sentence => {
+
+    let s = sentence.trim();
+
+    if(s.length === 0) return "";
+
+    if(tone === "casual") {
+      s += " honestly";
+    }
+
+    if(tone === "student") {
+      s += " in simple words";
+    }
+
+    if(tone === "formal") {
+      s = "Furthermore, " + s;
+    }
+
+    return s;
+
+  }).join(". ");
+
+  document.getElementById("outputText").value = output;
+
+  updateStats(output);
+}
+
+function updateStats(text) {
+
+  const words = text.split(/\s+/).filter(word => word.length > 0);
+
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+
+  document.getElementById("wordCount").innerText = words.length;
+
+  document.getElementById("sentenceCount").innerText = sentences.length;
+
+  let score = 100;
+
+  if(words.length > 100) {
+    score -= 20;
+  }
+
+  if(sentences.length > 10) {
+    score -= 10;
+  }
+
+  document.getElementById("readability").innerText = score + "%";
+}
+
+function copyText() {
+
+  const output = document.getElementById("outputText");
+
+  output.select();
+  document.execCommand("copy");
+
+  alert("Copied Successfully");
+}
+
+function downloadText() {
+
+  const text = document.getElementById("outputText").value;
+
+  if(text.trim() === "") {
+    alert("Nothing to download.");
+    return;
+  }
+
+  const blob = new Blob([text], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const tempUrl = URL.createObjectURL(blob);
+
+  console.log("Temporary File URL:", tempUrl);
+
+  const link = document.createElement("a");
+
+  link.href = tempUrl;
+  link.download = "humanized_text.txt";
+  link.target = "_blank";
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(tempUrl);
+    document.body.removeChild(link);
+  }, 1000);
+}
+
+</script>
+
+</body>
+</html>
